@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="CapitalLedger"/>
+<meta name="theme-color" content="#09090f"/>
+<title>CapitalLedger — Private Finance</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#09090f;--bg2:#0f0f18;--card:#141420;--card2:#1b1b28;
+  --border:#252535;--border2:#323248;
+  --gold:#e8aa20;--gold2:#ffc947;--gold-bg:rgba(232,170,32,0.1);
+  --green:#05c988;--green-bg:rgba(5,201,136,0.1);
+  --red:#e8445a;--red-bg:rgba(232,68,90,0.1);
+  --blue:#3d8ef0;--blue-bg:rgba(61,142,240,0.1);
+  --orange:#f07830;--orange-bg:rgba(240,120,48,0.1);
+  --purple:#9d5cdb;--purple-bg:rgba(157,92,219,0.1);
+  --teal:#0bc5c5;--teal-bg:rgba(11,197,197,0.1);
+  --text:#eeeef8;--text2:#8a8aaa;--text3:#4a4a65;
+  --r:10px;--r2:16px;--shadow:0 8px 40px rgba(0,0,0,0.6);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;}
+.shell{display:flex;height:100vh;overflow:hidden;}
+/* SIDEBAR */
+.sidebar{width:235px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;}
+.brand{padding:22px 18px 16px;border-bottom:1px solid var(--border);}
+.brand-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--gold);letter-spacing:-0.3px;}
+.brand-tag{font-size:10px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:1.2px;}
+.brand-user{font-size:11px;color:var(--text2);margin-top:6px;}
+.nav{padding:10px 8px;flex:1;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all 0.12s;margin-bottom:1px;}
+.nav-item:hover{background:var(--card2);color:var(--text);}
+.nav-item.active{background:var(--gold-bg);color:var(--gold);}
+.nav-item .ni{font-size:15px;width:19px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:20px;}
+.sidebar-foot{padding:12px 16px;border-top:1px solid var(--border);font-size:10px;color:var(--text3);}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.topbar{padding:14px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg2);flex-shrink:0;}
+.topbar-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--text);}
+.content{flex:1;overflow-y:auto;padding:20px 24px;}
+/* PAGES */
+.page{display:none;}.page.active{display:block;}
+/* STAT CARDS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px;margin-bottom:20px;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:17px;transition:all 0.15s;position:relative;overflow:hidden;}
+.sc.clickable{cursor:pointer;}
+.sc.clickable:hover{transform:translateY(-2px);border-color:var(--border2);}
+.sc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px;}
+.sc.gold::after{background:linear-gradient(90deg,var(--gold),transparent);}
+.sc.green::after{background:linear-gradient(90deg,var(--green),transparent);}
+.sc.red::after{background:linear-gradient(90deg,var(--red),transparent);}
+.sc.blue::after{background:linear-gradient(90deg,var(--blue),transparent);}
+.sc.teal::after{background:linear-gradient(90deg,var(--teal),transparent);}
+.sc.orange::after{background:linear-gradient(90deg,var(--orange),transparent);}
+.sc-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:7px;}
+.sc-val{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:500;}
+.sc-val.gold{color:var(--gold);}
+.sc-val.green{color:var(--green);}
+.sc-val.red{color:var(--red);}
+.sc-val.blue{color:var(--blue);}
+.sc-val.teal{color:var(--teal);}
+.sc-val.orange{color:var(--orange);}
+.sc-sub{font-size:11px;color:var(--text3);margin-top:6px;}
+/* SECTION */
+.sec{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:16px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;padding:13px 17px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.01);}
+.sec-head h3{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text);}
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{padding:9px 15px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);background:rgba(255,255,255,0.02);font-weight:600;white-space:nowrap;}
+.tbl td{padding:11px 15px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:rgba(255,255,255,0.015);}
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge.gold{background:var(--gold-bg);color:var(--gold);}
+.badge.green{background:var(--green-bg);color:var(--green);}
+.badge.red{background:var(--red-bg);color:var(--red);}
+.badge.blue{background:var(--blue-bg);color:var(--blue);}
+.badge.orange{background:var(--orange-bg);color:var(--orange);}
+.badge.purple{background:var(--purple-bg);color:var(--purple);}
+.badge.teal{background:var(--teal-bg);color:var(--teal);}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;transition:all 0.12s;white-space:nowrap;}
+.btn-gold{background:var(--gold);color:#09090f;font-weight:600;}
+.btn-gold:hover{background:var(--gold2);}
+.btn-ghost{background:var(--card2);color:var(--text2);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2);}
+.btn-red{background:var(--red-bg);color:var(--red);border:1px solid rgba(232,68,90,0.25);}
+.btn-red:hover{background:var(--red);color:#fff;}
+.btn-green{background:var(--green-bg);color:var(--green);border:1px solid rgba(5,201,136,0.25);}
+.btn-green:hover{background:var(--green);color:#000;}
+.btn-blue{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(61,142,240,0.25);}
+.btn-blue:hover{background:var(--blue);color:#fff;}
+.btn-orange{background:var(--orange-bg);color:var(--orange);border:1px solid rgba(240,120,48,0.25);}
+.btn-sm{padding:4px 9px;font-size:11px;border-radius:6px;}
+.btn-danger-solid{background:var(--red);color:#fff;font-weight:700;}
+.btn-danger-solid:hover{background:#c93048;}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.82);backdrop-filter:blur(6px);z-index:500;display:none;align-items:center;justify-content:center;padding:16px;}
+.overlay.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:var(--r2);padding:24px;width:100%;max-width:500px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow);}
+.modal h2{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--gold);margin-bottom:18px;}
+.fg{margin-bottom:13px;}
+.fg label{display:block;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:5px;}
+.fg input,.fg select,.fg textarea{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border 0.12s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold);}
+.fg textarea{resize:vertical;min-height:70px;}
+.fg select option{background:var(--card2);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);}
+/* TOAST */
+.toasts{position:fixed;top:16px;right:16px;z-index:999;display:flex;flex-direction:column;gap:6px;}
+.toast{background:var(--card2);border:1px solid var(--border2);border-radius:8px;padding:10px 15px;min-width:220px;box-shadow:var(--shadow);font-size:12px;animation:tIn 0.2s ease;}
+.toast.ok{border-left:3px solid var(--green);color:var(--green);}
+.toast.err{border-left:3px solid var(--red);color:var(--red);}
+.toast.inf{border-left:3px solid var(--blue);color:var(--blue);}
+.toast.warn{border-left:3px solid var(--orange);color:var(--orange);}
+@keyframes tIn{from{opacity:0;transform:translateX(16px);}to{opacity:1;transform:translateX(0);}}
+/* PIN */
+.pin-screen{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+.pin-screen.gone{display:none;}
+.pin-logo{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--gold);letter-spacing:-0.5px;}
+.pin-tagline{font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;}
+.pin-dots{display:flex;gap:10px;margin:4px 0;}
+.pin-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--border2);transition:all 0.15s;}
+.pin-dot.lit{background:var(--gold);border-color:var(--gold);}
+.pin-pad{display:grid;grid-template-columns:repeat(3,66px);gap:8px;}
+.pin-btn{height:58px;background:var(--card);border:1px solid var(--border);border-radius:11px;font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text);cursor:pointer;transition:all 0.12s;}
+.pin-btn:hover{background:var(--card2);}
+.pin-btn:active{transform:scale(0.95);}
+.pin-err{color:var(--red);font-size:11px;height:14px;text-align:center;}
+/* DANGER */
+.danger-box{background:linear-gradient(135deg,rgba(232,68,90,0.08),rgba(232,68,90,0.03));border:1px solid rgba(232,68,90,0.35);border-radius:var(--r2);padding:20px;margin-top:16px;}
+.danger-box h4{font-family:'Syne',sans-serif;font-size:14px;color:var(--red);margin-bottom:6px;}
+/* RATIO */
+.ratio-bar{height:10px;background:var(--card2);border-radius:5px;overflow:hidden;display:flex;margin:8px 0 5px;}
+.ratio-seg{height:100%;}
+.ratio-seg.inv{background:linear-gradient(90deg,var(--gold),var(--gold2));}
+.ratio-seg.debt{background:linear-gradient(90deg,var(--red),#f06080);}
+.ratio-seg.res{background:linear-gradient(90deg,var(--teal),#40e0e0);}
+/* RESERVE ENTRIES */
+.reserve-entry{background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;}
+/* MATTER PROGRESS */
+.step-row{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 13px;margin-bottom:7px;}
+.step-check{width:17px;height:17px;border-radius:4px;border:2px solid var(--border2);flex-shrink:0;cursor:pointer;transition:all 0.12s;display:flex;align-items:center;justify-content:center;}
+.step-check.done{background:var(--green);border-color:var(--green);}
+.step-check.done::after{content:'✓';color:#000;font-size:10px;font-weight:700;}
+/* INSTALL GUIDE */
+.install-step{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:12px 15px;margin-bottom:8px;}
+.install-step strong{color:var(--gold);}
+/* MOBILE */
+.mob-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;background:var(--bg2);border-top:1px solid var(--border);padding:6px 0;padding-bottom:env(safe-area-inset-bottom);}
+.mob-nav-inner{display:flex;justify-content:space-around;}
+.mob-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 10px;cursor:pointer;color:var(--text3);font-size:10px;transition:all 0.12s;}
+.mob-nav-item.active{color:var(--gold);}
+.mob-nav-item .mni{font-size:18px;}
+.empty{text-align:center;padding:40px 20px;color:var(--text3);}
+.empty-icon{font-size:34px;margin-bottom:9px;opacity:0.3;}
+.mono{font-family:'JetBrains Mono',monospace;}
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .mob-nav{display:block;}
+  .content{padding:13px;padding-bottom:72px;}
+  .topbar{padding:12px 14px;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .frow{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- PIN SCREEN -->
+<div class="pin-screen" id="pin-screen">
+  <div class="pin-logo">⬡ CapitalLedger</div>
+  <div class="pin-tagline">Private Finance Dashboard</div>
+  <div class="pin-dots" id="pdots">
+    <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+  </div>
+  <div class="pin-err" id="perr"></div>
+  <div class="pin-pad">
+    <button class="pin-btn" onclick="pp('1')">1</button>
+    <button class="pin-btn" onclick="pp('2')">2</button>
+    <button class="pin-btn" onclick="pp('3')">3</button>
+    <button class="pin-btn" onclick="pp('4')">4</button>
+    <button class="pin-btn" onclick="pp('5')">5</button>
+    <button class="pin-btn" onclick="pp('6')">6</button>
+    <button class="pin-btn" onclick="pp('7')">7</button>
+    <button class="pin-btn" onclick="pp('8')">8</button>
+    <button class="pin-btn" onclick="pp('9')">9</button>
+    <button class="pin-btn" style="font-size:12px" onclick="pc()">⌫</button>
+    <button class="pin-btn" onclick="pp('0')">0</button>
+    <button class="pin-btn" style="background:var(--gold-bg);color:var(--gold);font-size:12px;" onclick="ps()">OK</button>
+  </div>
+  <div style="font-size:10px;color:var(--text3);margin-top:5px;">Default PIN: 1234</div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="shell" id="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-name">⬡ CapitalLedger</div>
+    <div class="brand-tag">Private Finance</div>
+    <div class="brand-user" id="sb-user">Abdullah</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" data-p="dashboard" onclick="gp(this)"><span class="ni">📊</span>Dashboard</div>
+    <div class="nav-item" data-p="investments" onclick="gp(this)"><span class="ni">📈</span>Investments</div>
+    <div class="nav-item" data-p="receivables" onclick="gp(this)"><span class="ni">💳</span>Receivable Debts<span class="nav-badge" id="rbadge" style="display:none">0</span></div>
+    <div class="nav-item" data-p="reserve" onclick="gp(this)"><span class="ni">🏦</span>Reserve Funds</div>
+    <div class="nav-item" data-p="matters" onclick="gp(this)"><span class="ni">📁</span>Matters</div>
+    <div class="nav-item" data-p="settings" onclick="gp(this)"><span class="ni">⚙️</span>Settings</div>
+  </nav>
+  <div class="sidebar-foot" id="sb-date"></div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="ttitle">Dashboard</div>
+    <div style="font-size:11px;color:var(--text3);" id="tdate"></div>
+  </div>
+  <div class="content">
+
+    <!-- ═══════ DASHBOARD ═══════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="sc gold">
+          <div class="sc-label">Total Under Management</div>
+          <div class="sc-val gold mono" id="d-total">PKR 0</div>
+          <div class="sc-sub">Investments + Receivables + Reserve</div>
+        </div>
+        <div class="sc blue clickable" onclick="gpid('investments')">
+          <div class="sc-label">Total Invested</div>
+          <div class="sc-val blue mono" id="d-inv">PKR 0</div>
+          <div class="sc-sub" id="d-inv-c">0 investments</div>
+        </div>
+        <div class="sc red clickable" onclick="gpid('receivables')">
+          <div class="sc-label">Receivable Debts</div>
+          <div class="sc-val red mono" id="d-recv">PKR 0</div>
+          <div class="sc-sub" id="d-recv-c">0 pending</div>
+        </div>
+        <div class="sc teal clickable" onclick="gpid('reserve')">
+          <div class="sc-label">Reserve Funds</div>
+          <div class="sc-val teal mono" id="d-res">PKR 0</div>
+          <div class="sc-sub">Available to invest</div>
+        </div>
+      </div>
+      <!-- Ratio -->
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:18px;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:6px;">Portfolio Ratio — Invested : Receivables : Reserve</div>
+        <div class="ratio-bar">
+          <div class="ratio-seg inv" id="r-inv" style="width:33%"></div>
+          <div class="ratio-seg debt" id="r-debt" style="width:33%"></div>
+          <div class="ratio-seg res" id="r-res" style="width:34%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;flex-wrap:wrap;gap:6px;">
+          <span style="color:var(--gold)">💰 <span id="r-inv-lbl">33%</span> Invested</span>
+          <span style="color:var(--red)">💳 <span id="r-debt-lbl">33%</span> Receivable</span>
+          <span style="color:var(--teal)">🏦 <span id="r-res-lbl">34%</span> Reserve</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="sec">
+          <div class="sec-head"><h3>Recent Investments</h3></div>
+          <table class="tbl"><thead><tr><th>Party</th><th>Capital</th><th>ROI</th></tr></thead>
+          <tbody id="d-inv-rows"></tbody></table>
+        </div>
+        <div class="sec">
+          <div class="sec-head"><h3>🚨 Pending Receivables</h3></div>
+          <table class="tbl"><thead><tr><th>Party</th><th>Amount</th><th>Due</th></tr></thead>
+          <tbody id="d-recv-rows"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ INVESTMENTS ═══════ -->
+    <div class="page" id="page-investments">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h2 style="font-family:'Syne',sans-serif;font-size:19px;">Investments</h2>
+        <button class="btn btn-gold" onclick="openModal('m-inv');resetInvForm()">+ Add Investment</button>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px;">Total Money Invested</div>
+          <div class="mono" style="font-size:21px;color:var(--gold);" id="inv-total">PKR 0</div>
+        </div>
+        <div style="font-size:10px;color:var(--text3);" id="inv-count"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-head"><h3>All Investments</h3></div>
+        <div style="overflow-x:auto;">
+        <table class="tbl">
+          <thead><tr>
+            <th>Party Name</th><th>Principal</th><th>ROI %</th><th>ROI Return</th>
+            <th>Start Date</th><th>Maturity</th><th>Return Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="inv-rows"></tbody>
+        </table>
+        </div>
+        <div id="inv-empty" class="empty"><div class="empty-icon">📈</div><p>No investments yet. Click + Add Investment.</p></div>
+      </div>
+    </div>
+
+    <!-- ═══════ RECEIVABLES ═══════ -->
+    <div class="page" id="page-receivables">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h2 style="font-family:'Syne',sans-serif;font-size:19px;">Receivable Debts</h2>
+        <button class="btn btn-gold" onclick="openModal('m-recv');resetRecvForm()">+ Add Manual</button>
+      </div>
+      <div class="sec">
+        <div class="sec-head">
+          <h3>All Receivables</h3>
+          <span style="font-size:11px;color:var(--text3);">Investment returns + manual loans</span>
+        </div>
+        <div style="overflow-x:auto;">
+        <table class="tbl">
+          <thead><tr>
+            <th>Party</th><th>Amount</th><th>Source</th><th>Purpose</th>
+            <th>Due Date</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="recv-rows"></tbody>
+        </table>
+        </div>
+        <div id="recv-empty" class="empty"><div class="empty-icon">💳</div><p>No receivables yet.</p></div>
+      </div>
+    </div>
+
+    <!-- ═══════ RESERVE FUNDS ═══════ -->
+    <div class="page" id="page-reserve">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h2 style="font-family:'Syne',sans-serif;font-size:19px;">Reserve Funds</h2>
+        <button class="btn btn-gold" onclick="openModal('m-res')">+ Add Entry</button>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:16px;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px;">Total Reserve Available</div>
+        <div class="mono" style="font-size:21px;color:var(--teal);" id="res-total">PKR 0</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:5px;">Cash available for new investments</div>
+      </div>
+      <div id="res-entries"></div>
+      <div id="res-empty" class="empty"><div class="empty-icon">🏦</div><p>No reserve entries yet.</p></div>
+    </div>
+
+    <!-- ═══════ MATTERS ═══════ -->
+    <div class="page" id="page-matters">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h2 style="font-family:'Syne',sans-serif;font-size:19px;">Matters</h2>
+        <button class="btn btn-gold" onclick="openModal('m-matter');resetMatterForm()">+ Add Matter</button>
+      </div>
+      <div id="matters-list"></div>
+      <div id="matters-empty" class="empty"><div class="empty-icon">📁</div><p>No matters yet.</p></div>
+    </div>
+
+    <!-- ═══════ SETTINGS ═══════ -->
+    <div class="page" id="page-settings">
+      <h2 style="font-family:'Syne',sans-serif;font-size:19px;margin-bottom:18px;">Settings</h2>
+      <div class="sec" style="margin-bottom:13px;">
+        <div class="sec-head"><h3>Profile</h3></div>
+        <div style="padding:16px;">
+          <div class="fg"><label>Your Name</label><input type="text" id="s-name"/></div>
+          <div class="fg">
+            <label>Email (for due-date notifications)</label>
+            <input type="email" id="s-email" placeholder="your@email.com"/>
+            <div style="font-size:11px;color:var(--text3);margin-top:5px;">Email notifications fire on the exact due date. See guide below for setup.</div>
+          </div>
+          <button class="btn btn-gold" onclick="saveProfile()">Save Profile</button>
+        </div>
+      </div>
+      <div class="sec" style="margin-bottom:13px;">
+        <div class="sec-head"><h3>Change PIN</h3></div>
+        <div style="padding:16px;">
+          <div class="fg"><label>New PIN (4 digits)</label><input type="password" id="s-pin" maxlength="4" placeholder="····"/></div>
+          <button class="btn btn-gold" onclick="savePin()">Update PIN</button>
+        </div>
+      </div>
+      <!-- EMAIL NOTIFICATION GUIDE -->
+      <div class="sec" style="margin-bottom:13px;">
+        <div class="sec-head"><h3>📧 Email Notification Setup</h3></div>
+        <div style="padding:16px;">
+          <p style="font-size:12px;color:var(--text2);line-height:1.8;margin-bottom:14px;">
+            This app runs locally on your device, so it <strong style="color:var(--gold);">cannot send emails directly</strong>. To receive email alerts when a receivable or matter is due, follow this free setup:
+          </p>
+          <div class="install-step">
+            <strong>Step 1 — Google Sheets (free)</strong><br/>
+            <span style="font-size:12px;color:var(--text2);">Go to <code style="color:var(--gold)">sheets.new</code> → create a sheet → name it "CapitalLedger Alerts"</span>
+          </div>
+          <div class="install-step">
+            <strong>Step 2 — Apps Script</strong><br/>
+            <span style="font-size:12px;color:var(--text2);">In the sheet: Extensions → Apps Script → paste the email script (see below) → set a daily trigger at midnight</span>
+          </div>
+          <div class="install-step">
+            <strong>Step 3 — Export data</strong><br/>
+            <span style="font-size:12px;color:var(--text2);">Use the Export button below to copy your receivables data into the sheet</span>
+          </div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:10px;font-size:11px;color:var(--text2);">
+            <div style="color:var(--gold);margin-bottom:6px;font-size:11px;font-weight:600;">ALTERNATIVELY — Best free option:</div>
+            Use <strong style="color:var(--gold)">IFTTT.com</strong> or <strong style="color:var(--gold)">Make.com</strong> to watch a Google Sheet and send email on due dates. Both are free for basic use.
+          </div>
+          <button class="btn btn-ghost" style="margin-top:12px;" onclick="exportDueDates()">📋 Copy Due Dates to Clipboard</button>
+        </div>
+      </div>
+      <!-- INSTALL GUIDE -->
+      <div class="sec" style="margin-bottom:13px;">
+        <div class="sec-head"><h3>📲 How to Install & Access Anywhere</h3></div>
+        <div style="padding:16px;">
+          <div class="install-step">
+            <strong>iOS (iPhone/iPad) — Chrome or Safari</strong><br/>
+            <span style="font-size:12px;color:var(--text2);">1. Open this file in <strong>Chrome for iOS</strong> or Safari<br/>2. Tap Share → "Add to Home Screen"<br/>3. App icon appears on your home screen — opens like a native app<br/><strong style="color:var(--gold);">Note:</strong> For Chrome iOS, tap the ··· menu → Share → Add to Home Screen</span>
+          </div>
+          <div class="install-step">
+            <strong>Android — Chrome</strong><br/>
+            <span style="font-size:12px;color:var(--text2);">Open in Chrome → tap ⋮ menu → "Add to Home Screen" or "Install App"</span>
+          </div>
+          <div class="install-step">
+            <strong>PC / Mac — Chrome or Edge</strong><br/>
+            <span style="font-size:12px;color:var(--text2);">Open in Chrome → look for install icon (⊕) in address bar → click Install</span>
+          </div>
+          <div class="install-step">
+            <strong>Access from Anywhere (Live Link)</strong><br/>
+            <span style="font-size:12px;color:var(--text2);">To get a permanent link you can open on any device:<br/>
+            1. Go to <strong style="color:var(--gold)">github.com</strong> → create free account<br/>
+            2. New repository → upload this HTML file as <code>index.html</code><br/>
+            3. Settings → Pages → Enable → your live URL: <code style="color:var(--gold)">yourname.github.io/repo</code><br/>
+            Or use <strong style="color:var(--gold)">netlify.com/drop</strong> — drag this file → instant live link in seconds</span>
+          </div>
+          <button class="btn btn-gold" id="install-btn" style="display:none;margin-top:10px;" onclick="doPWA()">📲 Install App Now</button>
+        </div>
+      </div>
+      <!-- DANGER ZONE -->
+      <div style="margin-top:8px;">
+        <button class="btn btn-danger-solid" style="width:100%;justify-content:center;" onclick="unlockDanger()">🔴 DANGER ZONE</button>
+        <div class="danger-box" id="danger-box" style="display:none;">
+          <h4>⚠️ Danger Zone — Irreversible Actions</h4>
+          <p style="font-size:12px;color:var(--text3);margin-bottom:13px;">PIN required to confirm each deletion.</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-red" onclick="dangerDel('investments')">🗑 Delete All Investments</button>
+            <button class="btn btn-red" onclick="dangerDel('receivables')">🗑 Delete All Receivables</button>
+            <button class="btn btn-red" onclick="dangerDel('reserve')">🗑 Delete All Reserve Entries</button>
+            <button class="btn btn-red" onclick="dangerDel('matters')">🗑 Delete All Matters</button>
+            <button class="btn btn-danger-solid" onclick="dangerDel('all')">💀 WIPE EVERYTHING</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- MOBILE NAV -->
+<nav class="mob-nav">
+  <div class="mob-nav-inner">
+    <div class="mob-nav-item active" data-p="dashboard" onclick="gpm(this)"><span class="mni">📊</span>Home</div>
+    <div class="mob-nav-item" data-p="investments" onclick="gpm(this)"><span class="mni">📈</span>Invest</div>
+    <div class="mob-nav-item" data-p="receivables" onclick="gpm(this)"><span class="mni">💳</span>Debts</div>
+    <div class="mob-nav-item" data-p="reserve" onclick="gpm(this)"><span class="mni">🏦</span>Reserve</div>
+    <div class="mob-nav-item" data-p="matters" onclick="gpm(this)"><span class="mni">📁</span>Matters</div>
+    <div class="mob-nav-item" data-p="settings" onclick="gpm(this)"><span class="mni">⚙️</span>More</div>
+  </div>
+</nav>
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- INVESTMENT MODAL -->
+<div class="overlay" id="m-inv">
+  <div class="modal">
+    <h2 id="inv-modal-h">New Investment</h2>
+    <input type="hidden" id="i-id"/>
+    <div class="fg"><label>Party / Person Name</label><input type="text" id="i-party"/></div>
+    <div class="frow">
+      <div class="fg"><label>Principal (PKR)</label><input type="number" id="i-amt"/></div>
+      <div class="fg"><label>ROI %</label><input type="number" id="i-roi" step="0.1"/></div>
+    </div>
+    <div class="fg"><label>Start Date</label><input type="date" id="i-start"/></div>
+    <div style="background:var(--blue-bg);border:1px solid rgba(61,142,240,0.2);border-radius:7px;padding:9px 12px;font-size:12px;color:var(--blue);margin:4px 0 6px;">
+      ℹ Maturity auto-set to 30 days. ROI return auto-added to Receivables (due 1 week after start).
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('m-inv')">Cancel</button>
+      <button class="btn btn-gold" id="inv-save-btn" onclick="saveInv()">Save Investment</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIVABLE MODAL -->
+<div class="overlay" id="m-recv">
+  <div class="modal">
+    <h2 id="recv-modal-h">Add Receivable</h2>
+    <input type="hidden" id="r-id"/>
+    <div class="fg"><label>Party Name</label><input type="text" id="r-party"/></div>
+    <div class="frow">
+      <div class="fg"><label>Amount (PKR)</label><input type="number" id="r-amt"/></div>
+      <div class="fg">
+        <label>Source</label>
+        <select id="r-src">
+          <option value="loan">Loan I Gave (Manual)</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label>Purpose / Description</label><input type="text" id="r-purpose" placeholder="e.g. Personal loan, Business advance"/></div>
+    <div class="fg"><label>Due Date</label><input type="date" id="r-due"/></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('m-recv')">Cancel</button>
+      <button class="btn btn-gold" id="recv-save-btn" onclick="saveRecv()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESERVE MODAL -->
+<div class="overlay" id="m-res">
+  <div class="modal">
+    <h2>Reserve Fund Entry</h2>
+    <input type="hidden" id="re-id"/>
+    <div class="fg"><label>Description / Source</label><input type="text" id="re-desc" placeholder="e.g. Cash on hand, Bank savings"/></div>
+    <div class="fg"><label>Amount (PKR)</label><input type="number" id="re-amt"/></div>
+    <div class="fg"><label>Date</label><input type="date" id="re-date"/></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('m-res')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveRes()">Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- MATTER MODAL -->
+<div class="overlay" id="m-matter">
+  <div class="modal">
+    <h2 id="matter-modal-h">New Matter</h2>
+    <input type="hidden" id="mt-id"/>
+    <div class="fg"><label>Matter Name</label><input type="text" id="mt-name"/></div>
+    <div class="fg"><label>Details</label><textarea id="mt-details" placeholder="Describe the matter, parties, context..."></textarea></div>
+    <div class="frow">
+      <div class="fg"><label>Money Involved (PKR)</label><input type="number" id="mt-money" placeholder="Optional"/></div>
+      <div class="fg"><label>Overall Due Date</label><input type="date" id="mt-due"/></div>
+    </div>
+    <div class="fg">
+      <label>Next Steps (one per line — format: Task | YYYY-MM-DD)</label>
+      <textarea id="mt-steps" rows="4" placeholder="Call lawyer | 2026-05-15&#10;Submit documents | 2026-05-20&#10;Follow up with bank | 2026-05-25"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('m-matter')">Cancel</button>
+      <button class="btn btn-gold" id="matter-save-btn" onclick="saveMatter()">Save Matter</button>
+    </div>
+  </div>
+</div>
+
+<!-- MATTER DETAIL MODAL -->
+<div class="overlay" id="m-mdetail">
+  <div class="modal" style="max-width:560px;">
+    <h2 id="mdt-h"></h2>
+    <div id="mdt-body"></div>
+    <div class="modal-actions" style="margin-top:14px;">
+      <button class="btn btn-red btn-sm" id="mdt-del">Delete</button>
+      <button class="btn btn-ghost btn-sm" id="mdt-edit">✎ Edit</button>
+      <button class="btn btn-ghost" onclick="closeModal('m-mdetail')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT RECEIVABLE DUE DATE MODAL -->
+<div class="overlay" id="m-editdue">
+  <div class="modal" style="max-width:360px;">
+    <h2>Edit Receivable</h2>
+    <input type="hidden" id="ed-id"/>
+    <div class="fg"><label>Party Name</label><input type="text" id="ed-party"/></div>
+    <div class="fg"><label>Amount (PKR)</label><input type="number" id="ed-amt"/></div>
+    <div class="fg"><label>Due Date</label><input type="date" id="ed-due"/></div>
+    <div class="fg"><label>Purpose</label><input type="text" id="ed-purpose"/></div>
+    <div class="fg">
+      <label>Status</label>
+      <select id="ed-status">
+        <option value="pending">Pending</option>
+        <option value="received">Received</option>
+      </select>
+    </div>
+    <div class="fg" id="ed-recv-date-row">
+      <label>Date Received</label>
+      <input type="date" id="ed-recv-date"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('m-editdue')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveEditRecv()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// STATE — always starts with pin 1234
+// ══════════════════════════════════════
+function loadState(){
+  try {
+    const raw = localStorage.getItem('cl_v3');
+    if(raw){ const d = JSON.parse(raw); if(!d.pin) d.pin='1234'; return d; }
+  } catch(e){}
+  return { pin:'1234', userName:'Abdullah', email:'', totalFunds:0, investments:[], receivables:[], reserve:[], matters:[] };
+}
+let S = loadState();
+// Ensure all arrays exist
+if(!S.pin) S.pin='1234';
+if(!S.investments) S.investments=[];
+if(!S.receivables) S.receivables=[];
+if(!S.reserve) S.reserve=[];
+if(!S.matters) S.matters=[];
+
+function save(){ try{ localStorage.setItem('cl_v3', JSON.stringify(S)); }catch(e){} }
+
+// ══════════════════════════════════════
+// PIN — always checks against S.pin, default 1234
+// ══════════════════════════════════════
+let pinBuf='';
+function pp(d){ if(pinBuf.length>=4) return; pinBuf+=d; updateDots(); if(pinBuf.length===4) setTimeout(ps,120); }
+function pc(){ pinBuf=pinBuf.slice(0,-1); updateDots(); }
+function updateDots(){
+  const dots=document.querySelectorAll('.pin-dot');
+  dots.forEach((el,i)=>el.classList.toggle('lit',i<pinBuf.length));
+}
+function ps(){
+  const correct = S.pin || '1234';
+  if(pinBuf===correct){
+    document.getElementById('pin-screen').classList.add('gone');
+    renderAll(); checkDueToday();
+  } else {
+    document.getElementById('perr').textContent='Incorrect PIN. Try again.';
+    pinBuf=''; updateDots();
+    setTimeout(()=>document.getElementById('perr').textContent='',2000);
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('pin-screen').classList.contains('gone')){
+    if(e.key>='0'&&e.key<='9') pp(e.key);
+    else if(e.key==='Backspace') pc();
+    else if(e.key==='Enter') ps();
+  }
+});
+
+// ══════════════════════════════════════
+// NAV
+// ══════════════════════════════════════
+const PAGE_TITLES={dashboard:'Dashboard',investments:'Investments',receivables:'Receivable Debts',reserve:'Reserve Funds',matters:'Matters',settings:'Settings'};
+function gp(el){ const p=el.dataset.p; document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); el.classList.add('active'); showPage(p); }
+function gpm(el){ const p=el.dataset.p; document.querySelectorAll('.mob-nav-item').forEach(n=>n.classList.remove('active')); el.classList.add('active'); document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.p===p)); showPage(p); }
+function gpid(p){ document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.p===p)); document.querySelectorAll('.mob-nav-item').forEach(n=>n.classList.toggle('active',n.dataset.p===p)); showPage(p); }
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('ttitle').textContent=PAGE_TITLES[p]||p;
+  renderAll();
+}
+
+// ══════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); }));
+
+// Toggle received date row
+document.getElementById('ed-status').addEventListener('change',function(){
+  document.getElementById('ed-recv-date-row').style.display=this.value==='received'?'block':'none';
+});
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+function pkr(n){ return 'PKR '+(parseFloat(n)||0).toLocaleString('en-PK',{maximumFractionDigits:0}); }
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x.toISOString().split('T')[0]; }
+function daysFrom(d){ if(!d) return null; return Math.ceil((new Date(d)-new Date())/(864e5)); }
+function fmtDate(d){ if(!d) return '—'; return new Date(d).toLocaleDateString('en-PK',{day:'2-digit',month:'short',year:'numeric'}); }
+function today(){ return new Date().toISOString().split('T')[0]; }
+function uid(){ return Date.now()+Math.floor(Math.random()*10000); }
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function toast(msg,type='inf'){
+  const tc=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.textContent=msg;
+  tc.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+// ══════════════════════════════════════
+// INVESTMENTS
+// ══════════════════════════════════════
+function resetInvForm(){
+  document.getElementById('i-id').value='';
+  document.getElementById('i-party').value='';
+  document.getElementById('i-amt').value='';
+  document.getElementById('i-roi').value='';
+  document.getElementById('i-start').value=today();
+  document.getElementById('inv-modal-h').textContent='New Investment';
+  document.getElementById('inv-save-btn').textContent='Save Investment';
+}
+
+function openEditInv(id){
+  const inv=S.investments.find(x=>x.id===id);
+  if(!inv) return;
+  document.getElementById('i-id').value=id;
+  document.getElementById('i-party').value=inv.party;
+  document.getElementById('i-amt').value=inv.amount;
+  document.getElementById('i-roi').value=inv.roi;
+  document.getElementById('i-start').value=inv.start;
+  document.getElementById('inv-modal-h').textContent='Edit Investment';
+  document.getElementById('inv-save-btn').textContent='Update Investment';
+  openModal('m-inv');
+}
+
+function saveInv(){
+  const editId=parseInt(document.getElementById('i-id').value)||0;
+  const party=document.getElementById('i-party').value.trim();
+  const amount=parseFloat(document.getElementById('i-amt').value)||0;
+  const roi=parseFloat(document.getElementById('i-roi').value)||0;
+  const start=document.getElementById('i-start').value||today();
+  if(!party||!amount){ toast('Enter party name and amount.','err'); return; }
+  const maturity=addDays(start,30);
+  const roiReturn=parseFloat((amount*roi/100).toFixed(2));
+  const dueDate=addDays(start,7); // 1 week after start
+
+  if(editId){
+    const inv=S.investments.find(x=>x.id===editId);
+    if(inv){
+      inv.party=party; inv.amount=amount; inv.roi=roi; inv.start=start; inv.maturity=maturity; inv.roiReturn=roiReturn;
+      // Update linked receivable
+      const r=S.receivables.find(x=>x.fromInvId===editId);
+      if(r){ r.party=party; r.amount=roiReturn; r.due=dueDate; r.purpose=`Investment ROI ${roi}%`; }
+    }
+    toast('Investment updated.','ok');
+  } else {
+    const id=uid();
+    S.investments.push({ id, party, amount, roi, roiReturn, start, maturity, retReceived:false, retRecDate:null });
+    S.receivables.push({ id:uid(), fromInvId:id, party, amount:roiReturn, src:'inv-return', purpose:`Investment ROI ${roi}%`, due:dueDate, status:'pending', received:false, recDate:null });
+    toast(`Investment added. ROI of ${pkr(roiReturn)} added to Receivables.`,'ok');
+  }
+  save(); closeModal('m-inv'); renderAll();
+}
+
+function delInv(id){
+  if(!confirm('Delete this investment? The linked receivable will also be removed.')) return;
+  S.investments=S.investments.filter(x=>x.id!==id);
+  S.receivables=S.receivables.filter(x=>x.fromInvId!==id);
+  save(); renderAll(); toast('Investment deleted.','inf');
+}
+
+// ══════════════════════════════════════
+// RECEIVABLES
+// ══════════════════════════════════════
+function resetRecvForm(){
+  document.getElementById('r-id').value='';
+  document.getElementById('r-party').value='';
+  document.getElementById('r-amt').value='';
+  document.getElementById('r-src').value='loan';
+  document.getElementById('r-purpose').value='';
+  document.getElementById('r-due').value='';
+  document.getElementById('recv-modal-h').textContent='Add Receivable';
+  document.getElementById('recv-save-btn').textContent='Save';
+}
+
+function saveRecv(){
+  const party=document.getElementById('r-party').value.trim();
+  const amount=parseFloat(document.getElementById('r-amt').value)||0;
+  const src=document.getElementById('r-src').value;
+  const purpose=document.getElementById('r-purpose').value.trim();
+  const due=document.getElementById('r-due').value;
+  if(!party||!amount){ toast('Enter party and amount.','err'); return; }
+  S.receivables.push({ id:uid(), party, amount, src, purpose, due, status:'pending', received:false, recDate:null });
+  save(); closeModal('m-recv'); renderAll(); toast('Receivable added.','ok');
+}
+
+function openEditRecv(id){
+  const r=S.receivables.find(x=>x.id===id);
+  if(!r) return;
+  document.getElementById('ed-id').value=id;
+  document.getElementById('ed-party').value=r.party;
+  document.getElementById('ed-amt').value=r.amount;
+  document.getElementById('ed-due').value=r.due||'';
+  document.getElementById('ed-purpose').value=r.purpose||'';
+  document.getElementById('ed-status').value=r.received?'received':'pending';
+  document.getElementById('ed-recv-date').value=r.recDate||today();
+  document.getElementById('ed-recv-date-row').style.display=r.received?'block':'none';
+  openModal('m-editdue');
+}
+
+function saveEditRecv(){
+  const id=parseInt(document.getElementById('ed-id').value);
+  const r=S.receivables.find(x=>x.id===id);
+  if(!r) return;
+  r.party=document.getElementById('ed-party').value.trim();
+  r.amount=parseFloat(document.getElementById('ed-amt').value)||r.amount;
+  r.due=document.getElementById('ed-due').value;
+  r.purpose=document.getElementById('ed-purpose').value;
+  const st=document.getElementById('ed-status').value;
+  r.received=st==='received';
+  r.status=st;
+  r.recDate=r.received?document.getElementById('ed-recv-date').value:null;
+  // Sync investment if linked
+  if(r.fromInvId){
+    const inv=S.investments.find(x=>x.id===r.fromInvId);
+    if(inv){ inv.retReceived=r.received; inv.retRecDate=r.recDate; }
+  }
+  save(); closeModal('m-editdue'); renderAll(); toast('Receivable updated.','ok');
+}
+
+function markRecvd(id){
+  const r=S.receivables.find(x=>x.id===id);
+  if(!r) return;
+  r.received=true; r.status='received'; r.recDate=today();
+  if(r.fromInvId){
+    const inv=S.investments.find(x=>x.id===r.fromInvId);
+    if(inv){ inv.retReceived=true; inv.retRecDate=today(); }
+  }
+  save(); renderAll(); toast('Marked received.','ok');
+}
+
+function delRecv(id){
+  if(!confirm('Delete this receivable?')) return;
+  S.receivables=S.receivables.filter(x=>x.id!==id);
+  save(); renderAll(); toast('Deleted.','inf');
+}
+
+// ══════════════════════════════════════
+// RESERVE
+// ══════════════════════════════════════
+function saveRes(){
+  const desc=document.getElementById('re-desc').value.trim();
+  const amt=parseFloat(document.getElementById('re-amt').value)||0;
+  const date=document.getElementById('re-date').value||today();
+  const eid=parseInt(document.getElementById('re-id').value)||0;
+  if(!desc||!amt){ toast('Enter description and amount.','err'); return; }
+  if(eid){
+    const r=S.reserve.find(x=>x.id===eid);
+    if(r){ r.desc=desc; r.amount=amt; r.date=date; }
+    toast('Reserve entry updated.','ok');
+  } else {
+    S.reserve.push({ id:uid(), desc, amount:amt, date });
+    toast('Reserve entry added.','ok');
+  }
+  save(); closeModal('m-res');
+  document.getElementById('re-id').value='';
+  document.getElementById('re-desc').value='';
+  document.getElementById('re-amt').value='';
+  document.getElementById('re-date').value=today();
+  renderAll();
+}
+
+function openEditRes(id){
+  const r=S.reserve.find(x=>x.id===id);
+  if(!r) return;
+  document.getElementById('re-id').value=id;
+  document.getElementById('re-desc').value=r.desc;
+  document.getElementById('re-amt').value=r.amount;
+  document.getElementById('re-date').value=r.date||today();
+  openModal('m-res');
+}
+
+function delRes(id){
+  if(!confirm('Delete this reserve entry?')) return;
+  S.reserve=S.reserve.filter(x=>x.id!==id);
+  save(); renderAll(); toast('Deleted.','inf');
+}
+
+// ══════════════════════════════════════
+// MATTERS
+// ══════════════════════════════════════
+function resetMatterForm(){
+  document.getElementById('mt-id').value='';
+  document.getElementById('mt-name').value='';
+  document.getElementById('mt-details').value='';
+  document.getElementById('mt-money').value='';
+  document.getElementById('mt-due').value='';
+  document.getElementById('mt-steps').value='';
+  document.getElementById('matter-modal-h').textContent='New Matter';
+  document.getElementById('matter-save-btn').textContent='Save Matter';
+}
+
+function saveMatter(){
+  const eid=parseInt(document.getElementById('mt-id').value)||0;
+  const name=document.getElementById('mt-name').value.trim();
+  const details=document.getElementById('mt-details').value.trim();
+  const money=parseFloat(document.getElementById('mt-money').value)||0;
+  const due=document.getElementById('mt-due').value;
+  const stepsRaw=document.getElementById('mt-steps').value.trim();
+  if(!name){ toast('Add a matter name.','err'); return; }
+  const steps=stepsRaw.split('\n').filter(l=>l.trim()).map((l,i)=>{
+    const parts=l.split('|');
+    const existing=S.matters.find(m=>m.id===eid);
+    const existingStep=existing&&existing.steps&&existing.steps[i];
+    return { text:parts[0].trim(), due:parts[1]?parts[1].trim():'', done:existingStep?existingStep.done:false };
+  });
+  if(eid){
+    const m=S.matters.find(x=>x.id===eid);
+    if(m){ m.name=name; m.details=details; m.money=money; m.due=due; m.steps=steps; }
+    toast('Matter updated.','ok');
+  } else {
+    S.matters.push({ id:uid(), name, details, money, due, steps });
+    toast('Matter saved.','ok');
+  }
+  save(); closeModal('m-matter'); renderAll();
+}
+
+function openMatterDetail(id){
+  const m=S.matters.find(x=>x.id===id);
+  if(!m) return;
+  document.getElementById('mdt-h').textContent=m.name;
+  const done=m.steps.filter(s=>s.done).length;
+  const total=m.steps.length;
+  const pct=total?Math.round(done/total*100):0;
+  const nextStep=m.steps.find(s=>!s.done);
+  let html='';
+  if(m.details) html+=`<p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:13px;">${m.details}</p>`;
+  // Money + Due
+  if(m.money||m.due){
+    html+=`<div style="display:flex;gap:18px;margin-bottom:13px;flex-wrap:wrap;">`;
+    if(m.money) html+=`<div><div style="font-size:10px;text-transform:uppercase;color:var(--text3);letter-spacing:0.8px;margin-bottom:3px;">Money Involved</div><div class="mono" style="color:var(--gold);font-size:16px;">${pkr(m.money)}</div></div>`;
+    if(m.due) html+=`<div><div style="font-size:10px;text-transform:uppercase;color:var(--text3);letter-spacing:0.8px;margin-bottom:3px;">Overall Due</div><div style="font-size:14px;">${fmtDate(m.due)}</div></div>`;
+    html+=`</div>`;
+  }
+  // Progress report
+  if(total>0){
+    const barColor=pct===100?'var(--green)':pct>=50?'var(--gold)':'var(--blue)';
+    html+=`<div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:13px;margin-bottom:13px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:7px;">
+        <span style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);">Progress Report</span>
+        <span style="font-size:13px;font-weight:600;color:${barColor};">${pct}% Complete</span>
+      </div>
+      <div style="height:7px;background:var(--card);border-radius:4px;overflow:hidden;margin-bottom:8px;"><div style="height:100%;width:${pct}%;background:${barColor};border-radius:4px;transition:width 0.4s;"></div></div>
+      <div style="font-size:12px;color:var(--text2);">${done} of ${total} steps completed</div>
+      ${nextStep?`<div style="margin-top:8px;padding:8px 10px;background:var(--gold-bg);border-radius:6px;font-size:12px;"><span style="color:var(--text3);">Next Action: </span><strong style="color:var(--gold);">${nextStep.text}</strong>${nextStep.due?` <span style="color:var(--text3);">by ${fmtDate(nextStep.due)}</span>`:''}
+      </div>`:''}
+      ${pct===100?`<div style="margin-top:8px;padding:8px 10px;background:var(--green-bg);border-radius:6px;font-size:12px;color:var(--green);font-weight:600;">✅ All steps complete — Matter resolved.</div>`:''}
+    </div>`;
+    html+=`<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);margin-bottom:8px;">Steps</div>`;
+    m.steps.forEach((s,i)=>{
+      html+=`<div class="step-row">
+        <div class="step-check ${s.done?'done':''}" onclick="toggleStep(${id},${i})"></div>
+        <div style="flex:1;font-size:13px;color:${s.done?'var(--text3)':'var(--text2)'};${s.done?'text-decoration:line-through;':''}">${s.text}</div>
+        ${s.due?`<div style="font-size:11px;color:var(--text3);">${fmtDate(s.due)}</div>`:''}
+      </div>`;
+    });
+  }
+  document.getElementById('mdt-body').innerHTML=html;
+  document.getElementById('mdt-del').onclick=()=>{
+    if(!confirm('Delete this matter?')) return;
+    S.matters=S.matters.filter(x=>x.id!==id);
+    save(); closeModal('m-mdetail'); renderAll(); toast('Deleted.','inf');
+  };
+  document.getElementById('mdt-edit').onclick=()=>{
+    closeModal('m-mdetail');
+    document.getElementById('mt-id').value=id;
+    document.getElementById('mt-name').value=m.name;
+    document.getElementById('mt-details').value=m.details||'';
+    document.getElementById('mt-money').value=m.money||'';
+    document.getElementById('mt-due').value=m.due||'';
+    document.getElementById('mt-steps').value=m.steps.map(s=>`${s.text}${s.due?' | '+s.due:''}`).join('\n');
+    document.getElementById('matter-modal-h').textContent='Edit Matter';
+    document.getElementById('matter-save-btn').textContent='Update Matter';
+    openModal('m-matter');
+  };
+  openModal('m-mdetail');
+}
+
+function toggleStep(mid,idx){
+  const m=S.matters.find(x=>x.id===mid);
+  if(m&&m.steps[idx]){ m.steps[idx].done=!m.steps[idx].done; save(); openMatterDetail(mid); }
+}
+
+// ══════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════
+function saveProfile(){
+  S.userName=document.getElementById('s-name').value.trim()||'Abdullah';
+  S.email=document.getElementById('s-email').value.trim();
+  save();
+  document.getElementById('sb-user').textContent=S.userName;
+  toast('Profile saved.','ok');
+}
+
+function savePin(){
+  const p=document.getElementById('s-pin').value;
+  if(!/^\d{4}$/.test(p)){ toast('PIN must be exactly 4 digits.','err'); return; }
+  S.pin=p; save(); toast('PIN updated.','ok');
+}
+
+function unlockDanger(){
+  const box=document.getElementById('danger-box');
+  if(box.style.display!=='none'){ box.style.display='none'; return; }
+  const p=prompt('Enter your PIN to unlock Danger Zone:');
+  if(p===null) return;
+  if(p!==(S.pin||'1234')){ toast('Incorrect PIN.','err'); return; }
+  box.style.display='block';
+  toast('Danger Zone unlocked. Be careful.','warn');
+}
+
+function dangerDel(type){
+  const p=prompt(`Confirm PIN to delete ${type.toUpperCase()}:`);
+  if(p===null) return;
+  if(p!==(S.pin||'1234')){ toast('Incorrect PIN.','err'); return; }
+  if(type==='investments'){ S.investments=[]; S.receivables=S.receivables.filter(r=>!r.fromInvId); }
+  else if(type==='receivables') S.receivables=[];
+  else if(type==='reserve') S.reserve=[];
+  else if(type==='matters') S.matters=[];
+  else if(type==='all'){ S.investments=[]; S.receivables=[]; S.reserve=[]; S.matters=[]; S.totalFunds=0; }
+  save(); renderAll(); toast('Done.','inf');
+}
+
+function exportDueDates(){
+  const lines=['Party,Amount,Due Date,Source,Status'];
+  S.receivables.forEach(r=>lines.push(`${r.party},${r.amount},${r.due||''},${r.src||''},${r.status||''}`));
+  navigator.clipboard.writeText(lines.join('\n')).then(()=>toast('Due dates copied to clipboard!','ok')).catch(()=>toast('Copy failed — try manually.','err'));
+}
+
+// ══════════════════════════════════════
+// NOTIFICATIONS — on due date (simulated check on open)
+// ══════════════════════════════════════
+function checkDueToday(){
+  const td=today();
+  S.receivables.filter(r=>!r.received&&r.due===td).forEach(r=>{
+    toast(`🚨 DUE TODAY: Collect ${pkr(r.amount)} from ${r.party}`,'warn');
+    if(Notification.permission==='granted') new Notification('CapitalLedger: Collection Due',{body:`Collect ${pkr(r.amount)} from ${r.party} TODAY`});
+  });
+  S.matters.filter(m=>m.due===td).forEach(m=>{
+    toast(`📁 Matter due today: ${m.name}`,'warn');
+  });
+  if(S.email && S.receivables.some(r=>!r.received&&r.due===td)){
+    console.log(`[CapitalLedger] Would email ${S.email} about due-today receivables`);
+  }
+}
+
+// ══════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════
+function renderAll(){
+  renderDashboard();
+  renderInvestments();
+  renderReceivables();
+  renderReserve();
+  renderMatters();
+  renderSettings();
+  updateBadge();
+}
+
+function updateBadge(){
+  const n=S.receivables.filter(r=>!r.received).length;
+  const b=document.getElementById('rbadge');
+  b.style.display=n>0?'inline':'none';
+  b.textContent=n;
+}
+
+function renderDashboard(){
+  const inv=S.investments.reduce((s,i)=>s+i.amount,0);
+  const recv=S.receivables.filter(r=>!r.received).reduce((s,r)=>s+r.amount,0);
+  const res=S.reserve.reduce((s,r)=>s+r.amount,0);
+  const total=inv+recv+res;
+  document.getElementById('d-total').textContent=pkr(total);
+  document.getElementById('d-inv').textContent=pkr(inv);
+  document.getElementById('d-inv-c').textContent=`${S.investments.length} investment${S.investments.length===1?'':'s'}`;
+  document.getElementById('d-recv').textContent=pkr(recv);
+  document.getElementById('d-recv-c').textContent=`${S.receivables.filter(r=>!r.received).length} pending`;
+  document.getElementById('d-res').textContent=pkr(res);
+  // Ratio
+  const t=total||1;
+  const ip=((inv/t)*100).toFixed(1), dp=((recv/t)*100).toFixed(1), rp=((res/t)*100).toFixed(1);
+  document.getElementById('r-inv').style.width=ip+'%';
+  document.getElementById('r-debt').style.width=dp+'%';
+  document.getElementById('r-res').style.width=rp+'%';
+  document.getElementById('r-inv-lbl').textContent=ip+'%';
+  document.getElementById('r-debt-lbl').textContent=dp+'%';
+  document.getElementById('r-res-lbl').textContent=rp+'%';
+  // Tables
+  const ib=document.getElementById('d-inv-rows');
+  const recent=S.investments.slice(-5).reverse();
+  ib.innerHTML=recent.length?recent.map(i=>`<tr><td><strong style="color:var(--text)">${i.party}</strong></td><td class="mono">${pkr(i.amount)}</td><td class="mono" style="color:var(--green)">${i.roi}%</td></tr>`).join(''):`<tr><td colspan="3" class="empty" style="padding:18px;">None yet.</td></tr>`;
+  const rb=document.getElementById('d-recv-rows');
+  const pend=S.receivables.filter(r=>!r.received).slice(0,5);
+  rb.innerHTML=pend.length?pend.map(r=>`<tr><td><strong style="color:var(--text)">${r.party}</strong></td><td class="mono" style="color:var(--red)">${pkr(r.amount)}</td><td style="font-size:11px;color:var(--text3)">${fmtDate(r.due)}</td></tr>`).join(''):`<tr><td colspan="3" class="empty" style="padding:18px;">All clear ✓</td></tr>`;
+  // Date
+  const ds=new Date().toLocaleDateString('en-PK',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('tdate').textContent=ds;
+  document.getElementById('sb-date').textContent=ds;
+}
+
+function renderInvestments(){
+  const tb=document.getElementById('inv-rows');
+  const em=document.getElementById('inv-empty');
+  const tot=S.investments.reduce((s,i)=>s+i.amount,0);
+  document.getElementById('inv-total').textContent=pkr(tot);
+  document.getElementById('inv-count').textContent=`${S.investments.length} investment${S.investments.length===1?'':'s'}`;
+  if(!S.investments.length){ em.style.display='block'; tb.innerHTML=''; return; }
+  em.style.display='none';
+  tb.innerHTML=S.investments.map(i=>{
+    const retBadge=i.retReceived
+      ?`<span class="badge green">✓ Rcvd ${fmtDate(i.retRecDate)}</span>`
+      :`<span class="badge orange">Pending</span>`;
+    return `<tr>
+      <td><strong style="color:var(--text)">${i.party}</strong></td>
+      <td class="mono">${pkr(i.amount)}</td>
+      <td class="mono" style="color:var(--green)">${i.roi}%</td>
+      <td class="mono" style="color:var(--green)">${pkr(i.roiReturn)}</td>
+      <td style="font-size:11px;color:var(--text3)">${fmtDate(i.start)}</td>
+      <td style="font-size:11px;color:var(--text3)">${fmtDate(i.maturity)}</td>
+      <td>${retBadge}</td>
+      <td>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="openEditInv(${i.id})">✎ Edit</button>
+          <button class="btn btn-red btn-sm" onclick="delInv(${i.id})">🗑 Del</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderReceivables(){
+  const tb=document.getElementById('recv-rows');
+  const em=document.getElementById('recv-empty');
+  if(!S.receivables.length){ em.style.display='block'; tb.innerHTML=''; return; }
+  em.style.display='none';
+  const srcLabel={loan:'Loan Given','inv-return':'Inv. Return',other:'Other'};
+  const srcColor={loan:'orange','inv-return':'purple',other:'gold'};
+  tb.innerHTML=S.receivables.map(r=>{
+    const dl=daysFrom(r.due);
+    const overdue=dl!==null&&dl<0&&!r.received;
+    const dueToday=dl===0&&!r.received;
+    const statusBadge=r.received
+      ?`<span class="badge green">✓ ${fmtDate(r.recDate)}</span>`
+      :overdue?`<span class="badge red">Overdue ${Math.abs(dl)}d</span>`
+      :dueToday?`<span class="badge red">DUE TODAY</span>`
+      :`<span class="badge orange">Pending</span>`;
+    return `<tr>
+      <td><strong style="color:var(--text)">${r.party}</strong></td>
+      <td class="mono" style="color:${r.received?'var(--text3)':'var(--red)'}">${pkr(r.amount)}</td>
+      <td><span class="badge ${srcColor[r.src]||'gold'}">${srcLabel[r.src]||r.src}</span></td>
+      <td style="font-size:12px;color:var(--text3)">${r.purpose||'—'}</td>
+      <td style="font-size:11px;color:${overdue||dueToday?'var(--red)':'var(--text3)'}">${fmtDate(r.due)}</td>
+      <td>${statusBadge}</td>
+      <td>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          ${!r.received?`<button class="btn btn-green btn-sm" onclick="markRecvd(${r.id})">✓</button>`:''}
+          <button class="btn btn-blue btn-sm" onclick="openEditRecv(${r.id})">✎</button>
+          <button class="btn btn-red btn-sm" onclick="delRecv(${r.id})">🗑</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderReserve(){
+  const cont=document.getElementById('res-entries');
+  const em=document.getElementById('res-empty');
+  const tot=S.reserve.reduce((s,r)=>s+r.amount,0);
+  document.getElementById('res-total').textContent=pkr(tot);
+  if(!S.reserve.length){ em.style.display='block'; cont.innerHTML=''; return; }
+  em.style.display='none';
+  cont.innerHTML=S.reserve.map(r=>`
+    <div class="reserve-entry">
+      <div>
+        <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:3px;">${r.desc}</div>
+        <div style="font-size:11px;color:var(--text3);">${fmtDate(r.date)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="mono" style="color:var(--teal);font-size:15px;">${pkr(r.amount)}</div>
+        <button class="btn btn-ghost btn-sm" onclick="openEditRes(${r.id})">✎</button>
+        <button class="btn btn-red btn-sm" onclick="delRes(${r.id})">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderMatters(){
+  const cont=document.getElementById('matters-list');
+  const em=document.getElementById('matters-empty');
+  if(!S.matters.length){ em.style.display='block'; cont.innerHTML=''; return; }
+  em.style.display='none';
+  cont.innerHTML=S.matters.map(m=>{
+    const done=m.steps.filter(s=>s.done).length;
+    const total=m.steps.length;
+    const pct=total?Math.round(done/total*100):0;
+    const nextStep=m.steps.find(s=>!s.done);
+    const barColor=pct===100?'var(--green)':pct>=50?'var(--gold)':'var(--blue)';
+    return `<div class="sec" style="margin-bottom:12px;cursor:pointer;" onclick="openMatterDetail(${m.id})">
+      <div style="padding:14px 17px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px;">
+          <h4 style="font-family:'Syne',sans-serif;font-size:14px;color:var(--text);">${m.name}</h4>
+          ${total>0?`<span style="font-size:12px;font-weight:600;color:${barColor};margin-left:10px;">${pct}%</span>`:''}
+        </div>
+        ${m.details?`<p style="font-size:12px;color:var(--text3);line-height:1.6;margin-bottom:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${m.details}</p>`:''}
+        ${total>0?`<div style="height:5px;background:var(--card2);border-radius:3px;overflow:hidden;margin-bottom:8px;"><div style="height:100%;width:${pct}%;background:${barColor};border-radius:3px;"></div></div>`:''}
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+          ${m.money?`<span class="mono" style="color:var(--gold);font-size:13px;">${pkr(m.money)}</span>`:''}
+          ${m.due?`<span style="font-size:11px;color:var(--text3);">Due ${fmtDate(m.due)}</span>`:''}
+          ${nextStep?`<span style="font-size:11px;color:var(--blue);">→ ${nextStep.text}</span>`:''}
+          ${total>0?`<span class="badge blue" style="font-size:10px;">${done}/${total} steps</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSettings(){
+  document.getElementById('s-name').value=S.userName||'Abdullah';
+  document.getElementById('s-email').value=S.email||'';
+  document.getElementById('sb-user').textContent=S.userName||'Abdullah';
+}
+
+// ══════════════════════════════════════
+// PWA INSTALL
+// ══════════════════════════════════════
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; document.getElementById('install-btn').style.display='flex'; });
+function doPWA(){ if(deferred){ deferred.prompt(); deferred.userChoice.then(()=>deferred=null); } }
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+document.getElementById('sb-user').textContent=S.userName||'Abdullah';
+document.getElementById('i-start').value=today();
+document.getElementById('re-date').value=today();
+</script>
+</body>
+</html>
